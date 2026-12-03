@@ -1,5 +1,6 @@
 package app.chesscoach.patches
 
+import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.util.returnEarly
@@ -9,7 +10,12 @@ val unlockSubscriptionPatch = bytecodePatch(
     name = "Unlock subscription",
     description = "Forces active subscription status and bypasses the proprietary signature check.",
 ) {
-    compatibleWith("com.chess.chesscoach")
+    compatibleWith(
+        Compatibility(
+            name = "Learn Chess with Dr. Wolf",
+            packageName = "com.chess.chesscoach",
+        )
+    )
 
     execute {
         // 1. SubscriptionState.isSubscribed() & getHasProprietarySignature()
