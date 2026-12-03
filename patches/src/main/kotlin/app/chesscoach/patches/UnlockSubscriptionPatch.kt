@@ -1,11 +1,11 @@
 package app.chesscoach.patches
 
+import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.mutableClassDefBy
-import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.returnEarly
 
 @Suppress("unused")
-val unlockSubscriptionPatch = patch(
+val unlockSubscriptionPatch = bytecodePatch(
     name = "Unlock subscription",
     description = "Forces active subscription status and bypasses the proprietary signature check.",
 ) {
