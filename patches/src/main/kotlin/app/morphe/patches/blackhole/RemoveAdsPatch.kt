@@ -47,7 +47,7 @@ private val restoreSubscriptionFingerprint = fingerprint {
     )
 }
 
-// 4. RemoveAds->C()V (re-applies active labels instead of price if called again)
+// 4. RemoveAds->C()V (prevents resetting active labels back to buy price)
 private val refreshSubscriptionUiFingerprint = fingerprint {
     returns("V")
     parameters()
@@ -59,8 +59,8 @@ private val refreshSubscriptionUiFingerprint = fingerprint {
 
 @Suppress("unused")
 val removeAdsPatch = bytecodePatch(
-    name = "Remove ads",
-    description = "Disables ads and marks the remove_ads subscription as active.",
+    name = "Unlock Premium",
+    description = "Disables ads and marks the subscription as active.",
 ) {
     compatibleWith(COMPATIBILITY_BLACKHOLE)
 
@@ -102,7 +102,7 @@ val removeAdsPatch = bytecodePatch(
             }
         }
 
-        // 4. Keep RemoveAds->C()V from overwriting active status with price/offer text
+        // 4. Keep RemoveAds->C()V from overwriting active status with price text
         refreshSubscriptionUiFingerprint.method.addInstructions(
             0,
             """
