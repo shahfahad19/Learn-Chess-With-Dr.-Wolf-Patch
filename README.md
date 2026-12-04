@@ -19,12 +19,12 @@ Click the button below, or manually add this repo url to Morphe Manager: https:/
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.0.0](https://github.com/shahfahad19/Learn-Chess-With-Dr.-Wolf-Patch/releases/tag/v1.0.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**2 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.1.0](https://github.com/shahfahad19/morphe-patches/releases/tag/v1.1.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**2 patches** across **2 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | [**Learn Chess with Dr. Wolf**](PATCHES.md#learn-chess-with-dr-wolf-comchesschesscoach) | 1 | — | [`com.chess.chesscoach`](https://play.google.com/store/apps/details?id=com.chess.chesscoach) |
-| 2 | [**XYZ app**](PATCHES.md#xyz-app-comexampleapp) | 1 | `2.0.0`, `1.0.2` | [`com.example.app`](https://play.google.com/store/apps/details?id=com.example.app) |
+| 1 | [**BlackHole**](PATCHES.md#blackhole-comfawazappblackhole) | 1 | — | [`com.fawazapp.blackhole`](https://play.google.com/store/apps/details?id=com.fawazapp.blackhole) |
+| 2 | [**Learn Chess with Dr. Wolf**](PATCHES.md#learn-chess-with-dr-wolf-comchesschesscoach) | 1 | — | [`com.chess.chesscoach`](https://play.google.com/store/apps/details?id=com.chess.chesscoach) |
 <!-- PATCHES_END -->
 
 ### 🛠️ Building locally

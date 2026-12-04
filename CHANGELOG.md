@@ -1,3 +1,10 @@
+## [1.1.0](https://github.com/shahfahad19/morphe-patches/compare/v1.0.0...v1.1.0) (2026-12-04)
+
+### ✨ New Features
+
+* Added patch for blackhole ([79d4ace](https://github.com/shahfahad19/morphe-patches/commit/79d4ace7cfb74f952249e9a284fd4d8f9f3d22fc))
+* Updated gradle file to include BlackHole Patches ([b2d0590](https://github.com/shahfahad19/morphe-patches/commit/b2d0590ad36f7470fad6468efcd409ad1bf9db0f))
+
 ## 1.0.0 (2026-12-03)
 
 ### ✨ New Features
