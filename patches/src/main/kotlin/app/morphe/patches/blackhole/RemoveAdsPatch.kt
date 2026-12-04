@@ -6,8 +6,7 @@ import app.morphe.patcher.fingerprint
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction20t
-import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21t
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -17,7 +16,6 @@ val COMPATIBILITY_BLACKHOLE = Compatibility(
     packageName = "com.fawazapp.blackhole",
 )
 
-// 1. Home->A()Z (blocks banners and interstitials)
 private val isSubscribedFingerprint = fingerprint {
     returns("Z")
     parameters()
@@ -27,7 +25,6 @@ private val isSubscribedFingerprint = fingerprint {
     }
 }
 
-// 2. cu2->run()V (shows "Active" status on RemoveAds screen)
 private val removeAdsUiFingerprint = fingerprint {
     returns("V")
     parameters()
@@ -38,7 +35,6 @@ private val removeAdsUiFingerprint = fingerprint {
     )
 }
 
-// 3. vz1->run()V (prevents onResume from clearing expiryTime & resetting UI)
 private val restoreSubscriptionFingerprint = fingerprint {
     returns("V")
     parameters()
@@ -66,7 +62,7 @@ val removeAdsPatch = bytecodePatch(
             """.trimIndent(),
         )
 
-        // 2. Force cmp-long result to 0 so `if-lez` always jumps to the active-subscription branch
+        // 2. Force cmp-long result to 0 so `if-lez` jumps to active subscription UI
         removeAdsUiFingerprint.method.apply {
             val cmpIndex = implementation!!.instructions.indexOfFirst {
                 it.opcode == Opcode.CMP_LONG
@@ -76,7 +72,7 @@ val removeAdsPatch = bytecodePatch(
             replaceInstruction(cmpIndex, "const/4 v$cmpReg, 0x0")
         }
 
-        // 3. Replace `if-nez` with `goto/16` to the same target so :cond_62 doesn't bypass it
+        // 3. Force the condition before `if-nez` to non-zero so it always skips clearing expiryTime
         restoreSubscriptionFingerprint.method.apply {
             val instructions = implementation!!.instructions.toList()
             val prefStringIndex = instructions.indexOfFirst {
@@ -86,12 +82,9 @@ val removeAdsPatch = bytecodePatch(
             val ifNezIndex = (prefStringIndex downTo 0).first {
                 instructions[it].opcode == Opcode.IF_NEZ
             }
-            val target = (instructions[ifNezIndex] as BuilderInstruction21t).target
+            val reg = (instructions[ifNezIndex] as OneRegisterInstruction).registerA
 
-            implementation!!.replaceInstruction(
-                ifNezIndex,
-                BuilderInstruction20t(Opcode.GOTO_16, target),
-            )
+            replaceInstruction(ifNezIndex - 1, "const/4 v$reg, 0x1")
         }
     }
 }
