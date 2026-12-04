@@ -8,11 +8,13 @@ import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 val COMPATIBILITY_BLACKHOLE = Compatibility(
     name = "BlackHole",
-    packageName = "com.fawazapp.blackhole",
+    packageName = "com.fawazapp.blackhole"
 )
 
 // 1. Home->A()Z (blocks banners and interstitials)
@@ -78,7 +80,8 @@ val removeAdsPatch = bytecodePatch(
         restoreSubscriptionFingerprint.method.apply {
             val instructions = implementation!!.instructions.toList()
             val prefStringIndex = instructions.indexOfFirst {
-                it.opcode == Opcode.CONST_STRING && it.toString().contains("MyPreferences")
+                it.opcode == Opcode.CONST_STRING &&
+                    ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == "MyPreferences"
             }
             val ifNezIndex = (prefStringIndex downTo 0).first {
                 instructions[it].opcode == Opcode.IF_NEZ
