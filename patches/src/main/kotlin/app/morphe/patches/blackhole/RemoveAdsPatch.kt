@@ -6,7 +6,6 @@ import app.morphe.patcher.fingerprint
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -16,6 +15,7 @@ val COMPATIBILITY_BLACKHOLE = Compatibility(
     packageName = "com.fawazapp.blackhole",
 )
 
+// 1. Home->A()Z (blocks banners and interstitials)
 private val isSubscribedFingerprint = fingerprint {
     returns("Z")
     parameters()
@@ -25,6 +25,7 @@ private val isSubscribedFingerprint = fingerprint {
     }
 }
 
+// 2. cu2->run()V (forces active state on initial load)
 private val removeAdsUiFingerprint = fingerprint {
     returns("V")
     parameters()
@@ -35,6 +36,7 @@ private val removeAdsUiFingerprint = fingerprint {
     )
 }
 
+// 3. vz1->run()V (skips clearing expiryTime on billing result)
 private val restoreSubscriptionFingerprint = fingerprint {
     returns("V")
     parameters()
@@ -43,6 +45,16 @@ private val restoreSubscriptionFingerprint = fingerprint {
         "remove_ads",
         "expiryTime",
     )
+}
+
+// 4. RemoveAds->C()V (re-applies active labels instead of price if called again)
+private val refreshSubscriptionUiFingerprint = fingerprint {
+    returns("V")
+    parameters()
+    custom { method, classDef ->
+        classDef.type == "Lcom/fawazapp/blackhole/RemoveAds;" &&
+            method.name == "C"
+    }
 }
 
 @Suppress("unused")
@@ -62,29 +74,40 @@ val removeAdsPatch = bytecodePatch(
             """.trimIndent(),
         )
 
-        // 2. Force cmp-long result to 0 so `if-lez` jumps to active subscription UI
+        // 2. Force cmp-long result to 0 in cu2 so it takes the active branch
         removeAdsUiFingerprint.method.apply {
             val cmpIndex = implementation!!.instructions.indexOfFirst {
                 it.opcode == Opcode.CMP_LONG
             }
-            val cmpReg = (implementation!!.instructions.elementAt(cmpIndex) as ThreeRegisterInstruction).registerA
-
-            replaceInstruction(cmpIndex, "const/4 v$cmpReg, 0x0")
+            if (cmpIndex >= 0) {
+                val cmpReg = (implementation!!.instructions.elementAt(cmpIndex) as ThreeRegisterInstruction).registerA
+                replaceInstruction(cmpIndex, "const/4 v$cmpReg, 0x0")
+            }
         }
 
-        // 3. Force the condition before `if-nez` to non-zero so it always skips clearing expiryTime
+        // 3. Skip removing expiryTime in vz1
         restoreSubscriptionFingerprint.method.apply {
             val instructions = implementation!!.instructions.toList()
             val prefStringIndex = instructions.indexOfFirst {
                 it.opcode == Opcode.CONST_STRING &&
                     ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == "MyPreferences"
             }
-            val ifNezIndex = (prefStringIndex downTo 0).first {
-                instructions[it].opcode == Opcode.IF_NEZ
+            if (prefStringIndex >= 0) {
+                val ifNezIndex = (prefStringIndex downTo 0).firstOrNull {
+                    instructions[it].opcode == Opcode.IF_NEZ
+                }
+                if (ifNezIndex != null) {
+                    replaceInstruction(ifNezIndex, "nop")
+                }
             }
-            val reg = (instructions[ifNezIndex] as OneRegisterInstruction).registerA
-
-            replaceInstruction(ifNezIndex - 1, "const/4 v$reg, 0x1")
         }
+
+        // 4. Keep RemoveAds->C()V from overwriting active status with price/offer text
+        refreshSubscriptionUiFingerprint.method.addInstructions(
+            0,
+            """
+                return-void
+            """.trimIndent(),
+        )
     }
 }
