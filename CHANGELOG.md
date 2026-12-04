@@ -1,3 +1,10 @@
+## [1.1.1](https://github.com/shahfahad19/morphe-patches/compare/v1.1.0...v1.1.1) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* properly match MyPreferences string reference in RemoveAdsPatch ([918f906](https://github.com/shahfahad19/morphe-patches/commit/918f906c91a6238c3afac27aa9622863e0c7a3b1))
+* update rootProject.name and fix block order in settings.gradle.kts ([63afee8](https://github.com/shahfahad19/morphe-patches/commit/63afee865b3018e14c4129975a3718d9bcafe332))
+
 ## [1.1.0](https://github.com/shahfahad19/morphe-patches/compare/v1.0.0...v1.1.0) (2026-12-04)
 
 ### ✨ New Features
