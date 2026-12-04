@@ -1,20 +1,20 @@
 package app.morphe.patches.blackhole
 
-import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.fingerprint
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction20t
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21t
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 val COMPATIBILITY_BLACKHOLE = Compatibility(
     name = "BlackHole",
-    packageName = "com.fawazapp.blackhole"
+    packageName = "com.fawazapp.blackhole",
 )
 
 // 1. Home->A()Z (blocks banners and interstitials)
@@ -76,7 +76,7 @@ val removeAdsPatch = bytecodePatch(
             replaceInstruction(cmpIndex, "const/4 v$cmpReg, 0x0")
         }
 
-        // 3. Force the `hasValidPurchase` flag to 1 before `if-nez` so expiryTime isn't removed
+        // 3. Replace `if-nez` with `goto/16` to the same target so :cond_62 doesn't bypass it
         restoreSubscriptionFingerprint.method.apply {
             val instructions = implementation!!.instructions.toList()
             val prefStringIndex = instructions.indexOfFirst {
@@ -86,9 +86,12 @@ val removeAdsPatch = bytecodePatch(
             val ifNezIndex = (prefStringIndex downTo 0).first {
                 instructions[it].opcode == Opcode.IF_NEZ
             }
-            val flagReg = (instructions[ifNezIndex] as OneRegisterInstruction).registerA
+            val target = (instructions[ifNezIndex] as BuilderInstruction21t).target
 
-            addInstruction(ifNezIndex, "const/4 v$flagReg, 0x1")
+            implementation!!.replaceInstruction(
+                ifNezIndex,
+                BuilderInstruction20t(Opcode.GOTO_16, target),
+            )
         }
     }
 }
