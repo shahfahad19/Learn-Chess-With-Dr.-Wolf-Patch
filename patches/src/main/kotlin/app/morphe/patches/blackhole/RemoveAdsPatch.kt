@@ -4,11 +4,18 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.fingerprint
+import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.bytecodePatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
 
+val COMPATIBILITY_BLACKHOLE = Compatibility(
+    name = "BlackHole",
+    packageName = "com.fawazapp.blackhole",
+)
+
+// 1. Home->A()Z (blocks banners and interstitials)
 private val isSubscribedFingerprint = fingerprint {
     returns("Z")
     parameters()
@@ -18,6 +25,7 @@ private val isSubscribedFingerprint = fingerprint {
     }
 }
 
+// 2. cu2->run()V (shows "Active" status on RemoveAds screen)
 private val removeAdsUiFingerprint = fingerprint {
     returns("V")
     parameters()
@@ -44,10 +52,10 @@ val removeAdsPatch = bytecodePatch(
     name = "Remove ads",
     description = "Disables ads and marks the remove_ads subscription as active.",
 ) {
-    compatibleWith("com.fawazapp.blackhole")
+    compatibleWith(COMPATIBILITY_BLACKHOLE)
 
     execute {
-        
+        // 1. Always return true in Home->A()Z
         isSubscribedFingerprint.method.addInstructions(
             0,
             """
@@ -56,6 +64,7 @@ val removeAdsPatch = bytecodePatch(
             """.trimIndent(),
         )
 
+        // 2. Force cmp-long result to 0 so `if-lez` always jumps to the active-subscription branch
         removeAdsUiFingerprint.method.apply {
             val cmpIndex = implementation!!.instructions.indexOfFirst {
                 it.opcode == Opcode.CMP_LONG
@@ -64,7 +73,8 @@ val removeAdsPatch = bytecodePatch(
 
             replaceInstruction(cmpIndex, "const/4 v$cmpReg, 0x0")
         }
-        
+
+        // 3. Force the `hasValidPurchase` flag to 1 before `if-nez` so expiryTime isn't removed
         restoreSubscriptionFingerprint.method.apply {
             val instructions = implementation!!.instructions.toList()
             val prefStringIndex = instructions.indexOfFirst {
