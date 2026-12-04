@@ -14,7 +14,7 @@ group = "app.morphe"
 
 patches {
     about {
-        name = "Morphe Patches"
+        name = "Fahad's Patches"
         description = "Custom Morphe patches for Android apps"
         source = "git@github.com:shahfahad19/morphe-patches.git"
         author = "shahfahad19"
