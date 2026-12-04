@@ -1,3 +1,9 @@
+## [1.1.2](https://github.com/shahfahad19/morphe-patches/compare/v1.1.1...v1.1.2) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* prevent RemoveAds UI from resetting active subscription status ([cc9c1ba](https://github.com/shahfahad19/morphe-patches/commit/cc9c1ba0f787d1301e2a225b229ff06b81b59029))
+
 ## [1.1.1](https://github.com/shahfahad19/morphe-patches/compare/v1.1.0...v1.1.1) (2026-12-04)
 
 ### 🐛 Bug Fixes

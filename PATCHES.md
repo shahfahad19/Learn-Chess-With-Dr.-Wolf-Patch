@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.1.1** (`main`) · **2 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.1.2** (`main`) · **2 patches** across **2 apps** · back to [README](README.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Patch | Details |
 |---|---|
-| **Remove ads** | Disables ads and marks the remove_ads subscription as active. |
+| **Unlock Premium** | Disables ads and marks the subscription as active. |
 
 ---
 
