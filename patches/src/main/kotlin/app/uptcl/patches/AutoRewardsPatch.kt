@@ -24,8 +24,6 @@ val autoRewardsPatch = bytecodePatch(
     extendWith("extensions/extension.mpe")
 
     execute {
-        // 1. Hook UserActivity.onCreate right after super.onCreate(Bundle) to register the
-        //    ConnectivityManager NetworkCallback and kick off any unclaimed daily tasks.
         val onCreate = userActivityOnCreateFingerprint.method
         val onCreateInsns = onCreate.instructions.toList()
         val superCall = onCreateInsns.indexOfFirst { insn ->
@@ -43,7 +41,6 @@ val autoRewardsPatch = bytecodePatch(
             "invoke-static {p0}, $ENTRY_POINT->onActivityCreate($ACTIVITY)V",
         )
 
-        // 2. Resolve DailyRewardsViewModel list-fetch & direct claim entry points (bypassing ads).
         val dailyRewardsVm = mutableClassDefBy(DAILY_REWARDS_VIEW_MODEL)
         val listCoroutinePrefix = dailyRewardsListCoroutineFingerprint.method.definingClass.substringBeforeLast('$')
         val claimCoroutinePrefix = dailyRewardsClaimCoroutineFingerprint.method.definingClass.substringBeforeLast('$')
@@ -68,8 +65,6 @@ val autoRewardsPatch = bytecodePatch(
                 } == true
         } ?: throw PatchException("Unique claimRewards method not found in $DAILY_REWARDS_VIEW_MODEL")
 
-        // Hook DailyRewardsViewModel.<init> so EntryPoint holds the active ViewModel reference and
-        // triggers fetchRewardsList() when today's Daily Reward latch is not yet set.
         val dailyInit = dailyRewardsVm.methods.single { it.name == "<init>" && it.parameterTypes.isEmpty() }
         val dailyInitReturn = dailyInit.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
         dailyInit.addInstructions(
@@ -77,8 +72,6 @@ val autoRewardsPatch = bytecodePatch(
             "invoke-static {p0}, $AUTO_CLAIM->onDailyViewModelCreated(Ljava/lang/Object;)V",
         )
 
-        // Hook DailyRewardsViewModel$5$invoke (list collector) to trigger claimRewards() once list
-        // state is populated and todayClaimedStatus != "1".
         val listCollectorClass = mutableClassDefBy("${listCoroutinePrefix}\$invoke")
         val listEmit = listCollectorClass.methods.single {
             it.returnType == "Ljava/lang/Object;" &&
@@ -94,8 +87,6 @@ val autoRewardsPatch = bytecodePatch(
             """.trimIndent(),
         )
 
-        // Hook DailyRewardsViewModel$3$DateRangePickerKtExternalSyntheticLambda2 (claim collector) to
-        // commit the Daily Reward latch only when responseCode == "200".
         val claimCollectorClass = mutableClassDefBy("${claimCoroutinePrefix}\$DateRangePickerKtExternalSyntheticLambda2")
         val claimEmit = claimCollectorClass.methods.single {
             it.returnType == "Ljava/lang/Object;" &&
@@ -111,9 +102,6 @@ val autoRewardsPatch = bytecodePatch(
             """.trimIndent(),
         )
 
-        // 3. Hook SpinWheelViewModel.<init>, wheel-load collector, and response handler so the wheel
-        //    claims a non-"Try Again" SpinWheelChildResponse once per day and latches on "201" /
-        //    "Reward Claimed".
         val spinWheelVm = mutableClassDefBy(SPIN_WHEEL_VIEW_MODEL)
         val spinInit = spinWheelVm.methods.single { it.name == "<init>" && it.parameterTypes.isEmpty() }
         val spinInitReturn = spinInit.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
@@ -145,10 +133,11 @@ val autoRewardsPatch = bytecodePatch(
             "invoke-static {p0}, $AUTO_CLAIM->onSpinResponseHandled(Ljava/lang/Object;)V",
         )
 
-        // Keep references to the resolved methods so your extension runtime can invoke them via
-        // reflection or direct bridge methods.
-        val _ = fetchRewardsListMethod
-        val _ = claimRewardsMethod
-        val _ = spinWheelClaimBuilderFingerprint.method
+        val resolvedListMethod = fetchRewardsListMethod.name
+        val resolvedClaimMethod = claimRewardsMethod.name
+        val resolvedClaimBuilder = spinWheelClaimBuilderFingerprint.method.name
+        if (resolvedListMethod.isEmpty() || resolvedClaimMethod.isEmpty() || resolvedClaimBuilder.isEmpty()) {
+            throw PatchException("Failed to resolve reward/spin method names")
+        }
     }
 }
