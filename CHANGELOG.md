@@ -1,3 +1,9 @@
+## [1.2.8](https://github.com/shahfahad19/morphe-patches/compare/v1.2.7...v1.2.8) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* gradle ([eba49aa](https://github.com/shahfahad19/morphe-patches/commit/eba49aa572c33e48a6794fa00fe31ac1f4c1c267))
+
 ## [1.2.7](https://github.com/shahfahad19/morphe-patches/compare/v1.2.6...v1.2.7) (2026-12-05)
 
 ### 🐛 Bug Fixes

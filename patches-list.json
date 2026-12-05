@@ -1,34 +1,7 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.2.7",
+  "version": "1.2.8",
   "patches": [
-    {
-      "name": "Auto-claim daily rewards & spin wheel",
-      "description": "Automatically claims Daily Rewards and Spin the Wheel once a day on app open or when mobile data/network connects, retrying on subsequent app opens until claimed.",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "com.ufoneselfcare",
-          "name": "UPTCL",
-          "description": null,
-          "apkFileType": "APK_REQUIRED",
-          "appIconColor": "#7E32BA",
-          "signatures": [],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "11.0.41",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 23,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
     {
       "name": "Unlock Premium",
       "description": "Disables ads and marks the subscription as active.",
