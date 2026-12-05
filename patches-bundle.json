@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-05T04:20:01",
-  "description": "## [1.2.1](https://github.com/shahfahad19/morphe-patches/compare/v1.2.0...v1.2.1) (2026-12-05)\n\n### 🐛 Bug Fixes\n\n* allow UserActivity.onCreate hook without invoke-super check ([44020d3](https://github.com/shahfahad19/morphe-patches/commit/44020d339f12573ee08693a5a3a1039dc3a2bd5f))",
-  "download_url": "https://github.com/shahfahad19/morphe-patches/releases/download/v1.2.1/patches-1.2.1.mpp",
+  "created_at": "2026-12-05T04:25:37",
+  "description": "## [1.2.2](https://github.com/shahfahad19/morphe-patches/compare/v1.2.1...v1.2.2) (2026-12-05)\n\n### 🐛 Bug Fixes\n\n* use v0 instead of p0 in UserActivity.onCreate hook ([91196ee](https://github.com/shahfahad19/morphe-patches/commit/91196eea61eaaf3cfbc1f448aeaacba7b24949a4))",
+  "download_url": "https://github.com/shahfahad19/morphe-patches/releases/download/v1.2.2/patches-1.2.2.mpp",
   "signature_download_url": "",
-  "version": "1.2.1"
+  "version": "1.2.2"
 }
