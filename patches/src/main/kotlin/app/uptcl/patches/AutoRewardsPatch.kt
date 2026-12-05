@@ -33,6 +33,7 @@ val autoRewardsPatch = bytecodePatch(
                         ref.parameterTypes.map { it.toString() } == listOf(BUNDLE)
                 } == true
         }
+        
         if (superCall < 0) {
             throw PatchException("UserActivity.onCreate has no invoke-super onCreate(Bundle)")
         }
