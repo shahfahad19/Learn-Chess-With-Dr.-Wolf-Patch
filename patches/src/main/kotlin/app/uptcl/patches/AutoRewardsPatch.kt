@@ -26,19 +26,17 @@ val autoRewardsPatch = bytecodePatch(
     execute {
         val onCreate = userActivityOnCreateFingerprint.method
         val onCreateInsns = onCreate.instructions.toList()
-        val superCall = onCreateInsns.indexOfFirst { insn ->
+        val anySuperCall = onCreateInsns.indexOfFirst { insn ->
             insn.opcode == Opcode.INVOKE_SUPER &&
-                ((insn as? ReferenceInstruction)?.reference as? MethodReference)?.let { ref ->
-                    ref.name == "onCreate" &&
-                        ref.parameterTypes.map { it.toString() } == listOf(BUNDLE)
-                } == true
+                ((insn as? ReferenceInstruction)?.reference as? MethodReference)?.name == "onCreate"
         }
-        
-        if (superCall < 0) {
-            throw PatchException("UserActivity.onCreate has no invoke-super onCreate(Bundle)")
+        val insertIndex = if (anySuperCall >= 0) {
+            (anySuperCall + 1).coerceAtMost(onCreateInsns.size)
+        } else {
+            0
         }
         onCreate.addInstructions(
-            (superCall + 1).coerceAtMost(onCreateInsns.size),
+            insertIndex,
             "invoke-static {p0}, $ENTRY_POINT->onActivityCreate($ACTIVITY)V",
         )
 
