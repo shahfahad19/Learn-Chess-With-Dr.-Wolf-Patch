@@ -1,3 +1,9 @@
+## [1.2.6](https://github.com/shahfahad19/morphe-patches/compare/v1.2.5...v1.2.6) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* remove strict accessFlags from UPTCL coroutine fingerprints ([5240fdd](https://github.com/shahfahad19/morphe-patches/commit/5240fddd809d7b71b845c1ed5e61bd2c907cc539))
+
 ## [1.2.5](https://github.com/shahfahad19/morphe-patches/compare/v1.2.4...v1.2.5) (2026-12-05)
 
 ### 🐛 Bug Fixes
