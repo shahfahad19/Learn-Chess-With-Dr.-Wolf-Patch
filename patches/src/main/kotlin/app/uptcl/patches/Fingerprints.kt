@@ -3,7 +3,6 @@ package patches.uptcl
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.string
-import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
@@ -39,13 +38,17 @@ internal val userActivityOnCreateFingerprint = Fingerprint(
 
 internal val dailyRewardsClaimCoroutineFingerprint = Fingerprint(
     returnType = "Ljava/lang/Object;",
-    accessFlags = listOf(AccessFlags.FINAL),
-    parameters = listOf("Ljava/lang/Object;"),
-    filters = listOf(
-        methodCall(definingClass = CLAIM_REWARD_REQUEST_MODEL, name = "<init>"),
-    ),
-    custom = { _, classDef ->
-        classDef.type.startsWith(DAILY_REWARDS_VIEW_MODEL_PREFIX)
+    custom = { method, classDef ->
+        val insns = method.implementation?.instructions
+        if (!classDef.type.startsWith(DAILY_REWARDS_VIEW_MODEL_PREFIX) || method.name != "invokeSuspend" || insns == null) {
+            false
+        } else {
+            insns.any { insn ->
+                val ref = (insn as? ReferenceInstruction)?.reference
+                (ref is TypeReference && ref.type == CLAIM_REWARD_REQUEST_MODEL) ||
+                    (ref is MethodReference && ref.definingClass == CLAIM_REWARD_REQUEST_MODEL)
+            }
+        }
     },
 )
 
@@ -75,16 +78,17 @@ internal val dailyRewardsListCoroutineFingerprint = Fingerprint(
 
 internal val spinWheelLoadCoroutineFingerprint = Fingerprint(
     returnType = "Ljava/lang/Object;",
-    accessFlags = listOf(AccessFlags.FINAL),
-    parameters = listOf("Ljava/lang/Object;"),
     custom = { method, classDef ->
-        classDef.type.startsWith(SPIN_WHEEL_VIEW_MODEL_PREFIX) &&
-            method.name == "invokeSuspend" &&
-            method.implementation?.instructions?.any { insn ->
+        val insns = method.implementation?.instructions
+        if (!classDef.type.startsWith(SPIN_WHEEL_VIEW_MODEL_PREFIX) || method.name != "invokeSuspend" || insns == null) {
+            false
+        } else {
+            insns.any { insn ->
                 val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
                 ref?.definingClass == SPIN_WHEEL_USE_CASE &&
                     ref.parameterTypes.map { it.toString() } == listOf(CONTINUATION)
-            } == true
+            }
+        }
     },
 )
 
