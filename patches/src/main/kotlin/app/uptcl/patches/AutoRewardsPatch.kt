@@ -12,7 +12,6 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 private const val ENTRY_POINT = "Lapp/proxma/uptcl/EntryPoint;"
 private const val AUTO_CLAIM = "Lapp/proxma/uptcl/AutoClaim;"
 private const val ACTIVITY = "Landroid/app/Activity;"
-private const val BUNDLE = "Landroid/os/Bundle;"
 
 @Suppress("unused")
 val autoRewardsPatch = bytecodePatch(
@@ -25,7 +24,9 @@ val autoRewardsPatch = bytecodePatch(
 
     execute {
         val onCreate = userActivityOnCreateFingerprint.method
-        val onCreateInsns = onCreate.instructions.toList()
+        val impl = onCreate.implementation
+            ?: throw PatchException("UserActivity.onCreate has no implementation")
+        val onCreateInsns = impl.instructions.toList()
         val anySuperCall = onCreateInsns.indexOfFirst { insn ->
             insn.opcode == Opcode.INVOKE_SUPER &&
                 ((insn as? ReferenceInstruction)?.reference as? MethodReference)?.name == "onCreate"
@@ -37,7 +38,10 @@ val autoRewardsPatch = bytecodePatch(
         }
         onCreate.addInstructions(
             insertIndex,
-            "invoke-static {p0}, $ENTRY_POINT->onActivityCreate($ACTIVITY)V",
+            """
+                move-object/from16 v0, p0
+                invoke-static {v0}, $ENTRY_POINT->onActivityCreate($ACTIVITY)V
+            """.trimIndent(),
         )
 
         val dailyRewardsVm = mutableClassDefBy(DAILY_REWARDS_VIEW_MODEL)
