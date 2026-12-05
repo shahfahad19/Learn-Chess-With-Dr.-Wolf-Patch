@@ -45,8 +45,8 @@ val autoRewardsPatch = bytecodePatch(
         )
 
         val dailyRewardsVm = mutableClassDefBy(DAILY_REWARDS_VIEW_MODEL)
-        val listCoroutinePrefix = dailyRewardsListCoroutineFingerprint.method.definingClass.substringBeforeLast('$')
-        val claimCoroutinePrefix = dailyRewardsClaimCoroutineFingerprint.method.definingClass.substringBeforeLast('$')
+        val listCoroutineClass = dailyRewardsListCoroutineFingerprint.method.definingClass.removeSuffix(";")
+        val claimCoroutineClass = dailyRewardsClaimCoroutineFingerprint.method.definingClass.removeSuffix(";")
 
         val fetchRewardsListMethod = dailyRewardsVm.methods.singleOrNull { m ->
             AccessFlags.PUBLIC.isSet(m.accessFlags) &&
@@ -54,7 +54,7 @@ val autoRewardsPatch = bytecodePatch(
                 m.returnType == "V" &&
                 m.implementation?.instructions?.any { insn ->
                     val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
-                    ref?.name == "<init>" && ref.definingClass.startsWith(listCoroutinePrefix)
+                    ref?.name == "<init>" && ref.definingClass == "$listCoroutineClass;"
                 } == true
         } ?: throw PatchException("Unique fetchRewardsList method not found in $DAILY_REWARDS_VIEW_MODEL")
 
@@ -64,7 +64,7 @@ val autoRewardsPatch = bytecodePatch(
                 m.returnType == "V" &&
                 m.implementation?.instructions?.any { insn ->
                     val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
-                    ref?.name == "<init>" && ref.definingClass.startsWith(claimCoroutinePrefix)
+                    ref?.name == "<init>" && ref.definingClass == "$claimCoroutineClass;"
                 } == true
         } ?: throw PatchException("Unique claimRewards method not found in $DAILY_REWARDS_VIEW_MODEL")
 
@@ -75,7 +75,7 @@ val autoRewardsPatch = bytecodePatch(
             "invoke-static {p0}, $AUTO_CLAIM->onDailyViewModelCreated(Ljava/lang/Object;)V",
         )
 
-        val listCollectorClass = mutableClassDefBy("${listCoroutinePrefix}\$invoke")
+        val listCollectorClass = mutableClassDefBy("$listCoroutineClass\$invoke;")
         val listEmit = listCollectorClass.methods.single {
             it.returnType == "Ljava/lang/Object;" &&
                 it.parameterTypes.firstOrNull()?.toString() == "Lwork/space/superapp/config/constants/BaseResult;"
@@ -90,7 +90,7 @@ val autoRewardsPatch = bytecodePatch(
             """.trimIndent(),
         )
 
-        val claimCollectorClass = mutableClassDefBy("${claimCoroutinePrefix}\$DateRangePickerKtExternalSyntheticLambda2")
+        val claimCollectorClass = mutableClassDefBy("$claimCoroutineClass\$DateRangePickerKtExternalSyntheticLambda2;")
         val claimEmit = claimCollectorClass.methods.single {
             it.returnType == "Ljava/lang/Object;" &&
                 it.parameterTypes.firstOrNull()?.toString() == "Lwork/space/superapp/config/constants/BaseResult;"
@@ -113,8 +113,8 @@ val autoRewardsPatch = bytecodePatch(
             "invoke-static {p0}, $AUTO_CLAIM->onSpinViewModelCreated(Ljava/lang/Object;)V",
         )
 
-        val spinLoadPrefix = spinWheelLoadCoroutineFingerprint.method.definingClass.substringBeforeLast('$')
-        val spinLoadCollectorClass = mutableClassDefBy("${spinLoadPrefix}\$DateRangePickerKtExternalSyntheticLambda3")
+        val spinLoadClass = spinWheelLoadCoroutineFingerprint.method.definingClass.removeSuffix(";")
+        val spinLoadCollectorClass = mutableClassDefBy("$spinLoadClass\$DateRangePickerKtExternalSyntheticLambda3;")
         val spinLoadEmit = spinLoadCollectorClass.methods.single {
             it.returnType == "Ljava/lang/Object;" &&
                 it.parameterTypes.firstOrNull()?.toString() == "Lwork/space/superapp/config/constants/BaseResult;"
