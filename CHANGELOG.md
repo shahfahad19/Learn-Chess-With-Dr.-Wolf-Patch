@@ -1,3 +1,9 @@
+## [1.2.1](https://github.com/shahfahad19/morphe-patches/compare/v1.2.0...v1.2.1) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* allow UserActivity.onCreate hook without invoke-super check ([44020d3](https://github.com/shahfahad19/morphe-patches/commit/44020d339f12573ee08693a5a3a1039dc3a2bd5f))
+
 ## [1.2.0](https://github.com/shahfahad19/morphe-patches/compare/v1.1.2...v1.2.0) (2026-12-05)
 
 ### ✨ New Features
