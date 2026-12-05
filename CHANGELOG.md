@@ -1,3 +1,9 @@
+## [1.2.4](https://github.com/shahfahad19/morphe-patches/compare/v1.2.3...v1.2.4) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* match dailyRewardsListCoroutineFingerprint by Flow continuation call ([3901095](https://github.com/shahfahad19/morphe-patches/commit/3901095954bd3e1f0ffc03b6c906619cd027fa61))
+
 ## [1.2.3](https://github.com/shahfahad19/morphe-patches/compare/v1.2.2...v1.2.3) (2026-12-05)
 
 ### 🐛 Bug Fixes
