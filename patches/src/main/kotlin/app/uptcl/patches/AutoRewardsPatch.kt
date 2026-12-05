@@ -4,7 +4,6 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
-import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -47,26 +46,6 @@ val autoRewardsPatch = bytecodePatch(
         val dailyRewardsVm = mutableClassDefBy(DAILY_REWARDS_VIEW_MODEL)
         val listCoroutineClass = dailyRewardsListCoroutineFingerprint.method.definingClass.removeSuffix(";")
         val claimCoroutineClass = dailyRewardsClaimCoroutineFingerprint.method.definingClass.removeSuffix(";")
-
-        val fetchRewardsListMethod = dailyRewardsVm.methods.singleOrNull { m ->
-            AccessFlags.PUBLIC.isSet(m.accessFlags) &&
-                m.parameterTypes.isEmpty() &&
-                m.returnType == "V" &&
-                m.implementation?.instructions?.any { insn ->
-                    val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
-                    ref?.name == "<init>" && ref.definingClass == "$listCoroutineClass;"
-                } == true
-        } ?: throw PatchException("Unique fetchRewardsList method not found in $DAILY_REWARDS_VIEW_MODEL")
-
-        val claimRewardsMethod = dailyRewardsVm.methods.singleOrNull { m ->
-            AccessFlags.PUBLIC.isSet(m.accessFlags) &&
-                m.parameterTypes.isEmpty() &&
-                m.returnType == "V" &&
-                m.implementation?.instructions?.any { insn ->
-                    val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
-                    ref?.name == "<init>" && ref.definingClass == "$claimCoroutineClass;"
-                } == true
-        } ?: throw PatchException("Unique claimRewards method not found in $DAILY_REWARDS_VIEW_MODEL")
 
         val dailyInit = dailyRewardsVm.methods.single { it.name == "<init>" && it.parameterTypes.isEmpty() }
         val dailyInitReturn = dailyInit.instructions.indexOfLast { it.opcode == Opcode.RETURN_VOID }
@@ -135,12 +114,5 @@ val autoRewardsPatch = bytecodePatch(
             spinRespReturnIdx,
             "invoke-static {p0}, $AUTO_CLAIM->onSpinResponseHandled(Ljava/lang/Object;)V",
         )
-
-        val resolvedListMethod = fetchRewardsListMethod.name
-        val resolvedClaimMethod = claimRewardsMethod.name
-        val resolvedClaimBuilder = spinWheelClaimBuilderFingerprint.method.name
-        if (resolvedListMethod.isEmpty() || resolvedClaimMethod.isEmpty() || resolvedClaimBuilder.isEmpty()) {
-            throw PatchException("Failed to resolve reward/spin method names")
-        }
     }
 }
