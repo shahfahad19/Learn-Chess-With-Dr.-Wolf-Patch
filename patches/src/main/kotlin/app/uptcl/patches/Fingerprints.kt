@@ -12,8 +12,12 @@ internal const val USER_ACTIVITY =
     "Lwork/space/superapp/presentation/activities/UserActivity;"
 internal const val DAILY_REWARDS_VIEW_MODEL =
     "Lwork/space/superapp/presentation/viewModels/rewards/DailyRewardsViewModel;"
+internal const val DAILY_REWARDS_VIEW_MODEL_PREFIX =
+    "Lwork/space/superapp/presentation/viewModels/rewards/DailyRewardsViewModel$"
 internal const val SPIN_WHEEL_VIEW_MODEL =
     "Lwork/space/superapp/presentation/activities/user/rewards/spin_wheel/SpinWheelViewModel;"
+internal const val SPIN_WHEEL_VIEW_MODEL_PREFIX =
+    "Lwork/space/superapp/presentation/activities/user/rewards/spin_wheel/SpinWheelViewModel$"
 internal const val SPIN_WHEEL_USE_CASE =
     "Lwork/space/superapp/domain/usecases/spin_wheel/SpinWheelUseCase;"
 internal const val SPIN_WHEEL_CHILD_RESPONSE =
@@ -33,10 +37,6 @@ internal val userActivityOnCreateFingerprint = Fingerprint(
     },
 )
 
-/**
- * DailyRewardsViewModel.callClaimRewardsAPI$1.invokeSuspend — builds [CLAIM_REWARD_REQUEST_MODEL]
- * and invokes the daily reward claim flow.
- */
 internal val dailyRewardsClaimCoroutineFingerprint = Fingerprint(
     returnType = "Ljava/lang/Object;",
     accessFlags = listOf(AccessFlags.FINAL),
@@ -45,24 +45,20 @@ internal val dailyRewardsClaimCoroutineFingerprint = Fingerprint(
         methodCall(definingClass = CLAIM_REWARD_REQUEST_MODEL, name = "<init>"),
     ),
     custom = { _, classDef ->
-        classDef.type.startsWith("$DAILY_REWARDS_VIEW_MODEL\$")
+        classDef.type.startsWith(DAILY_REWARDS_VIEW_MODEL_PREFIX)
     },
 )
 
-/**
- * DailyRewardsViewModel.callGetRewardsListAPI$1.invokeSuspend — fetches the 7-day rewards list
- * via a single-Continuation suspend call returning Flow, without touching claim or history models.
- */
 internal val dailyRewardsListCoroutineFingerprint = Fingerprint(
     returnType = "Ljava/lang/Object;",
     custom = { method, classDef ->
         val insns = method.implementation?.instructions
-        if (!classDef.type.startsWith("$DAILY_REWARDS_VIEW_MODEL\$") || method.name != "invokeSuspend" || insns == null) {
+        if (!classDef.type.startsWith(DAILY_REWARDS_VIEW_MODEL_PREFIX) || method.name != "invokeSuspend" || insns == null) {
             false
         } else {
-            val hasFlowContinuationCall = insns.any { insn ->
+            val hasSuspendCall = insns.any { insn ->
                 val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
-                ref?.returnType == "Lkotlinx/coroutines/flow/Flow;" &&
+                ref?.returnType == "Ljava/lang/Object;" &&
                     ref.parameterTypes.map { it.toString() } == listOf(CONTINUATION)
             }
             val touchesClaimOrHistory = insns.any { insn ->
@@ -72,20 +68,17 @@ internal val dailyRewardsListCoroutineFingerprint = Fingerprint(
                         ref.parameterTypes.map { it.toString() } ==
                             listOf(REWARD_HISTORY_REQUEST_MODEL, CONTINUATION))
             }
-            hasFlowContinuationCall && !touchesClaimOrHistory
+            hasSuspendCall && !touchesClaimOrHistory
         }
     },
 )
 
-/**
- * SpinWheelViewModel.getSpinWheel$1.invokeSuspend — loads wheel configuration & ad metadata.
- */
 internal val spinWheelLoadCoroutineFingerprint = Fingerprint(
     returnType = "Ljava/lang/Object;",
     accessFlags = listOf(AccessFlags.FINAL),
     parameters = listOf("Ljava/lang/Object;"),
     custom = { method, classDef ->
-        classDef.type.startsWith("$SPIN_WHEEL_VIEW_MODEL\$") &&
+        classDef.type.startsWith(SPIN_WHEEL_VIEW_MODEL_PREFIX) &&
             method.name == "invokeSuspend" &&
             method.implementation?.instructions?.any { insn ->
                 val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
@@ -95,10 +88,6 @@ internal val spinWheelLoadCoroutineFingerprint = Fingerprint(
     },
 )
 
-/**
- * SpinWheelViewModel's claim-request builder — constructs [CLAIM_REWARD_REQUEST_MODEL] and logs
- * `"spinTheWheel_clam"`.
- */
 internal val spinWheelClaimBuilderFingerprint = Fingerprint(
     returnType = CLAIM_REWARD_REQUEST_MODEL,
     filters = listOf(
@@ -110,9 +99,6 @@ internal val spinWheelClaimBuilderFingerprint = Fingerprint(
     },
 )
 
-/**
- * SpinWheelViewModel's response processor — logs `"Spin the wheel"` and checks `"Reward Claimed"`.
- */
 internal val spinWheelResponseHandlerFingerprint = Fingerprint(
     returnType = "V",
     filters = listOf(
