@@ -1,3 +1,9 @@
+## [1.2.5](https://github.com/shahfahad19/morphe-patches/compare/v1.2.4...v1.2.5) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* remove trailing semicolon from inner-class prefixes in UPTCL fingerprints and patch ([fdb0f99](https://github.com/shahfahad19/morphe-patches/commit/fdb0f9929f0e3dcc8c1a6daea727fdd785c8a5c6))
+
 ## [1.2.4](https://github.com/shahfahad19/morphe-patches/compare/v1.2.3...v1.2.4) (2026-12-05)
 
 ### 🐛 Bug Fixes
