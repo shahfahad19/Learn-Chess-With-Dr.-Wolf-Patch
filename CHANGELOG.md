@@ -1,3 +1,10 @@
+## [1.2.3](https://github.com/shahfahad19/morphe-patches/compare/v1.2.2...v1.2.3) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* refine dailyRewardsListCoroutineFingerprint matching for UPTCL 11.0.41 ([9838886](https://github.com/shahfahad19/morphe-patches/commit/9838886e40fc5f691267dfa6953c4090e1d51107))
+* remove return@custom in dailyRewardsListCoroutineFingerprint ([f6bca83](https://github.com/shahfahad19/morphe-patches/commit/f6bca83f1328540177ffe6fe0f2ee2c7b1534ffb))
+
 ## [1.2.2](https://github.com/shahfahad19/morphe-patches/compare/v1.2.1...v1.2.2) (2026-12-05)
 
 ### 🐛 Bug Fixes
