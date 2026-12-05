@@ -1,3 +1,9 @@
+## [1.2.2](https://github.com/shahfahad19/morphe-patches/compare/v1.2.1...v1.2.2) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* use v0 instead of p0 in UserActivity.onCreate hook ([91196ee](https://github.com/shahfahad19/morphe-patches/commit/91196eea61eaaf3cfbc1f448aeaacba7b24949a4))
+
 ## [1.2.1](https://github.com/shahfahad19/morphe-patches/compare/v1.2.0...v1.2.1) (2026-12-05)
 
 ### 🐛 Bug Fixes
