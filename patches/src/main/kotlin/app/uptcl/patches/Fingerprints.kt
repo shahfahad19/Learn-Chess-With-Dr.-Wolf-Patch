@@ -58,23 +58,24 @@ internal val dailyRewardsClaimCoroutineFingerprint = Fingerprint(
 internal val dailyRewardsListCoroutineFingerprint = Fingerprint(
     returnType = "Ljava/lang/Object;",
     custom = { method, classDef ->
-        if (!classDef.type.startsWith("$DAILY_REWARDS_VIEW_MODEL\$") || method.name != "invokeSuspend") {
-            return@custom false
+        val insns = method.implementation?.instructions
+        if (!classDef.type.startsWith("$DAILY_REWARDS_VIEW_MODEL\$") || method.name != "invokeSuspend" || insns == null) {
+            false
+        } else {
+            val hasListUseCaseCall = insns.any { insn ->
+                val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
+                ref?.definingClass == DAILY_REWARD_USE_CASE_IMPL &&
+                    ref.parameterTypes.map { it.toString() } == listOf(CONTINUATION)
+            }
+            val hasOtherRewardRefs = insns.any { insn ->
+                val ref = (insn as? ReferenceInstruction)?.reference
+                (ref is TypeReference && ref.type == CLAIM_REWARD_REQUEST_MODEL) ||
+                    (ref is MethodReference &&
+                        ref.parameterTypes.map { it.toString() } ==
+                            listOf(REWARD_HISTORY_REQUEST_MODEL, CONTINUATION))
+            }
+            hasListUseCaseCall && !hasOtherRewardRefs
         }
-        val insns = method.implementation?.instructions ?: return@custom false
-        val hasListUseCaseCall = insns.any { insn ->
-            val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
-            ref?.definingClass == DAILY_REWARD_USE_CASE_IMPL &&
-                ref.parameterTypes.map { it.toString() } == listOf(CONTINUATION)
-        }
-        val hasOtherRewardRefs = insns.any { insn ->
-            val ref = (insn as? ReferenceInstruction)?.reference
-            (ref is TypeReference && ref.type == CLAIM_REWARD_REQUEST_MODEL) ||
-                (ref is MethodReference &&
-                    ref.parameterTypes.map { it.toString() } ==
-                        listOf(REWARD_HISTORY_REQUEST_MODEL, CONTINUATION))
-        }
-        hasListUseCaseCall && !hasOtherRewardRefs
     },
 )
 
