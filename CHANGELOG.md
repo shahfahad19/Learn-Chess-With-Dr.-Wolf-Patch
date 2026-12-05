@@ -1,3 +1,9 @@
+## [1.2.7](https://github.com/shahfahad19/morphe-patches/compare/v1.2.6...v1.2.7) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* clean up UPTCL Fingerprints and AutoRewardsPatch ([6027c7b](https://github.com/shahfahad19/morphe-patches/commit/6027c7b303ea0f5aba951f08969d957390759b82))
+
 ## [1.2.6](https://github.com/shahfahad19/morphe-patches/compare/v1.2.5...v1.2.6) (2026-12-05)
 
 ### 🐛 Bug Fixes
