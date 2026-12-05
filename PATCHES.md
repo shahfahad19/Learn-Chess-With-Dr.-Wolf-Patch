@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.1.2** (`main`) · **2 patches** across **2 apps** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.2.0** (`main`) · **3 patches** across **3 apps** · back to [README](README.md)
 
 ---
 
@@ -17,5 +17,15 @@
 | Patch | Details |
 |---|---|
 | **Unlock subscription** | Forces active subscription status and bypasses the proprietary signature check. |
+
+---
+
+## UPTCL (com.ufoneselfcare)
+
+**Supported versions:** `11.0.41`
+
+| Patch | Details |
+|---|---|
+| **Auto-claim daily rewards &amp; spin wheel** | Automatically claims Daily Rewards and Spin the Wheel once a day on app open or when mobile data/network connects, retrying on subsequent app opens until claimed. |
 
 ---

@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/shahfahad19/morphe-patches/compare/v1.1.2...v1.2.0) (2026-12-05)
+
+### ✨ New Features
+
+* Added UPTCL patch ([3109903](https://github.com/shahfahad19/morphe-patches/commit/31099032b0e6728ca3fe4fc3cb99560231454665))
+
 ## [1.1.2](https://github.com/shahfahad19/morphe-patches/compare/v1.1.1...v1.1.2) (2026-12-04)
 
 ### 🐛 Bug Fixes
