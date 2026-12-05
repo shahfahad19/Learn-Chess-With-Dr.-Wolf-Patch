@@ -13,10 +13,11 @@ private const val AUTO_CLAIM = "Lapp/proxma/uptcl/AutoClaim;"
 private const val ACTIVITY = "Landroid/app/Activity;"
 
 @Suppress("unused")
-val autoRewardsPatch = bytecodePatch(
+private val autoRewardsPatch = bytecodePatch(
     name = "Auto-claim daily rewards & spin wheel",
     description = "Automatically claims Daily Rewards and Spin the Wheel once a day on app open " +
         "or when mobile data/network connects, retrying on subsequent app opens until claimed.",
+    default = false
 ) {
     compatibleWith(COMPATIBILITY_UPTCL)
     extendWith("extensions/extension.mpe")
